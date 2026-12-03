@@ -1,0 +1,90 @@
+{
+  "instrument": {
+    "tier": 2,
+    "dp": 3,
+    "scale": 100000,
+    "source": "HistData.com UDX/USD M1 BID (static; fixed EST converted to UTC)",
+    "h1": {
+      "n": 41603,
+      "first": 1546390800,
+      "last": 1794603600
+    },
+    "m5First": 1546390800,
+    "m5Count": 497947,
+    "m5Years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "files": {
+    "dxy_h1.bin": {
+      "n": 41603,
+      "first": 1546390800,
+      "last": 1794603600,
+      "bytes": 832076,
+      "sha256": "15b7d19a6148617ffd0fda8d54cdc0a8f5a6c06ac522480f395645e81c4c16a7"
+    },
+    "dxy_m5_2019.bin": {
+      "n": 62015,
+      "first": 1546390800,
+      "last": 1577825700,
+      "bytes": 1240316,
+      "sha256": "9327301628123fd09b6648cfdfd2bac6900706a723eb6e96ee42b5143600143d"
+    },
+    "dxy_m5_2020.bin": {
+      "n": 63841,
+      "first": 1577926800,
+      "last": 1609451700,
+      "bytes": 1276836,
+      "sha256": "bd6be119ba116b03d14cf1b30e35ec47341889b192f9ee1746f9a9ba04413b7c"
+    },
+    "dxy_m5_2021.bin": {
+      "n": 64107,
+      "first": 1609722000,
+      "last": 1640987700,
+      "bytes": 1282156,
+      "sha256": "d500af61f5de733ed799a0a1ae88ec1e05b3bd0cc42d7c66827b1c5fcec3d8aa"
+    },
+    "dxy_m5_2022.bin": {
+      "n": 64633,
+      "first": 1641171600,
+      "last": 1672437300,
+      "bytes": 1292676,
+      "sha256": "3e5afe34785006036384b50f0eda6fcf2f022c654fe897e14728c820e46fc07f"
+    },
+    "dxy_m5_2023.bin": {
+      "n": 57195,
+      "first": 1672707600,
+      "last": 1703886900,
+      "bytes": 1143916,
+      "sha256": "6def74639c1cbe2fe32633bc4a40a4a0b226bc7b61d31ac5853f69c8f30b8899"
+    },
+    "dxy_m5_2024.bin": {
+      "n": 64859,
+      "first": 1704157200,
+      "last": 1735682100,
+      "bytes": 1297196,
+      "sha256": "b9f5f48e3bf1eb06be3586f275e346d16d421fc516298d684df2b19851e4c53f"
+    },
+    "dxy_m5_2025.bin": {
+      "n": 64708,
+      "first": 1735779600,
+      "last": 1767218100,
+      "bytes": 1294176,
+      "sha256": "845ee13fee6a01a5a7cf271651b3925f255e700e250c1be319df373981f7c1cc"
+    },
+    "dxy_m5_2026.bin": {
+      "n": 56589,
+      "first": 1767315600,
+      "last": 1794606900,
+      "bytes": 1131796,
+      "sha256": "4b9641eeaefe1f5bcccdaadb2d5af7a4b817f8c989f7a792b87da50d22eef1df"
+    }
+  }
+}
