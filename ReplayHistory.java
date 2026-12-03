@@ -11,8 +11,8 @@ import java.util.concurrent.*;
 /** Reads BID history only. Contains no order submission or account modification. */
 public final class ReplayHistory implements IStrategy {
     private static final long DAY = 86400000L;
-    private static final String[] ASSETS = {"XAUUSD", "EURUSD", "GBPUSD", "GER40"};
-    private static final String[] SYMBOLS = {"XAU/USD", "EUR/USD", "GBP/USD", "DEU.IDX/EUR"};
+    private static final String[] ASSETS = {"DXY"};
+    private static final String[] SYMBOLS = {"DOLLAR.IDX/USD"};
     private final long from, to;
     private final Path out;
     private final CountDownLatch done = new CountDownLatch(1);
@@ -50,7 +50,7 @@ public final class ReplayHistory implements IStrategy {
             Set<Instrument> instruments=new HashSet<>();
             for(String symbol:SYMBOLS) {
                 Instrument instrument=Instrument.fromString(symbol);
-                if(instrument==null) throw new IllegalStateException("Unknown instrument: "+symbol);
+                if(instrument==null) System.err.println("Unknown DXY symbol"); if(instrument==null) throw new IllegalStateException("Unknown instrument: "+symbol);
                 instruments.add(instrument);
             }
             client.setSubscribedInstruments(instruments);
@@ -79,8 +79,8 @@ public final class ReplayHistory implements IStrategy {
     }
     public void onStart(IContext context) {
         try {
-            Period[] periods={Period.ONE_HOUR,Period.FIVE_MINS};
-            String[] names={"h1","m5"};
+            Period[] periods={Period.ONE_HOUR,Period.FIVE_MINS,Period.ONE_MIN};
+            String[] names={"h1","m5","m1"};
             for(int p=0;p<periods.length;p++) for(int i=0;i<ASSETS.length;i++) {
                 Path file=out.resolve(ASSETS[i]+"_"+names[p]+".csv");
                 int count=0;

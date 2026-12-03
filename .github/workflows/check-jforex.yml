@@ -1,46 +1,40 @@
 name: Check JForex history (no publication)
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
-concurrency:
-  group: jforex-history-check
-  cancel-in-progress: false
 jobs:
-  check:
+  sdk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Test archive preservation and SDK validation
-        run: node --test test/*.test.mjs
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build official SDK history reader
-        run: mvn -B -f jforex-pom.xml compile dependency:copy-dependencies -DoutputDirectory=target/lib
-      - name: Prepare completed-day range from published metadata
-        id: range
-        run: node jforex-check.mjs --prepare
-      - name: Download, verify and stage archive without publication
+      - name: Build read-only reader
+        run: mvn -B -q -f jforex-pom.xml compile dependency:copy-dependencies -DoutputDirectory=target/lib
+      - name: Read DXY only, completed UTC days
         env:
           DUKASCOPY_USERNAME: ${{ secrets.DUKASCOPY_USERNAME }}
           DUKASCOPY_PASSWORD: ${{ secrets.DUKASCOPY_PASSWORD }}
-          REPLAY_SOURCE_URL: https://retocker-replay-quotes.web.app/replay-data/
-        run: node jforex-fetch.mjs
-      - name: Report raw SDK differences
-        run: node jforex-check.mjs --report-only
-      - name: Save quote comparison (no credentials or SDK logs)
-        if: always()
-        uses: actions/upload-artifact@v4
+        run: |
+          echo 'log4j.rootLogger=OFF' > target/log4j.properties
+          for n in 1 2; do
+            if timeout 9m java -Djava.awt.headless=true -Dlog4j.configuration=file:target/log4j.properties -cp 'target/classes:target/lib/*' ReplayHistory 2026-11-30 2026-12-03 sample >"$RUNNER_TEMP/sdk$n.log" 2>&1; then exit 0; fi
+            grep -E '^(Unknown DXY symbol|No DXY subscription|Day bars:|Reading DXY|Historical data read failed: [[:alnum:]]+$|JForex reader failed: [[:alnum:]]+$)' "$RUNNER_TEMP/sdk$n.log" || true
+          done
+          exit 1
+      - name: Validate recent days and archive roundtrip
+        run: node check-dxy.mjs
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
         with:
-          name: jforex-history-comparison
-          path: |
-            jforex-check/*.csv
-            jforex-check/comparison.json
-          retention-days: 3
-
+          persist-credentials: false
+      - run: python archive-check.py
+      - run: node --test test/*.test.mjs
