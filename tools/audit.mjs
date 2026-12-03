@@ -9,7 +9,7 @@ export async function audit(out) {
   for(const f of expectedFiles(meta)) {
     const bytes=await fs.readFile(path.join(out,f.name));
     if(meta.files?.[f.name]?.sha256!==sha256(bytes)) throw Error('Wrong checksum for '+f.name);
-    const rows=readBars(bytes,INSTRUMENTS[f.asset].scale,f.interval);
+    const rows=readBars(bytes,meta.instruments[f.asset].scale,f.interval);
     if(f.year){
       if(rows.some(row=>new Date(row.timestamp).getUTCFullYear()!==f.year)) throw Error('Wrong year in '+f.name);
       const key=f.asset+':'+f.interval;counts.set(key,(counts.get(key)||0)+rows.length);

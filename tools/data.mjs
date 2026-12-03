@@ -114,7 +114,8 @@ export function missingInstruments(meta) {
 
 export function expectedFiles(meta) {
   const files = [], missing = new Set(missingInstruments(meta));
-  for (const [name, cfg] of Object.entries(INSTRUMENTS)) {
+  const catalog = meta?.instruments?.DXY ? {...INSTRUMENTS,DXY:{scale:100000}} : INSTRUMENTS;
+  for (const [name, cfg] of Object.entries(catalog)) {
     const instrument = meta?.instruments?.[name];
     if (missing.has(name)) continue;
     if (!instrument || instrument.scale !== cfg.scale || !Array.isArray(instrument.m5Years) ||

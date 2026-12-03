@@ -1,3 +1,4 @@
+.dxy-days/
 node_modules/
 .firebase/
 *.log

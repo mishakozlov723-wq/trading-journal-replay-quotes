@@ -1,0 +1,36 @@
+name: Stage offline DXY snapshot
+on:
+  push:
+    branches: [feature/dxy-static-history]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stage-static-dxy
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm test
+      - uses: actions/cache/restore@v4
+        with:
+          path: .dxy-days
+          key: dxy-bid-minute-v1-${{ github.run_id }}
+          restore-keys: dxy-bid-minute-v1-
+      - run: node tools/build-dxy.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-dxy
+          path: static/dxy/
+          if-no-files-found: error
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.dxy-days/*.json') != ''
+        with:
+          path: .dxy-days
+          key: dxy-bid-minute-v1-${{ github.run_id }}

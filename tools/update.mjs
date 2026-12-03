@@ -86,7 +86,7 @@ export async function updateQuotes({
     if (meta.files?.[file.name]?.sha256 && sha256(buffer) !== meta.files[file.name].sha256) {
       throw new Error('Snapshot changed during download; retry the run');
     }
-    const rows = readBars(buffer, INSTRUMENTS[file.asset].scale, file.interval);
+    const rows = readBars(buffer, meta.instruments[file.asset].scale, file.interval);
     if (file.year && rows.some(row => new Date(row.timestamp).getUTCFullYear() !== file.year)) {
       throw new Error('Candle is in the wrong yearly file');
     }
@@ -275,6 +275,9 @@ export async function updateQuotes({
     log(asset, 'seeded:', meta.instruments[asset].h1.n, 'H1 and', meta.instruments[asset].m5Count, 'M5 candles');
   }
   }
+  // Optional static Tier 2 snapshot, staged after provider loops so OANDA never sees DXY.
+  const { restoreDxy } = await import('./static-dxy.mjs');
+  if (await restoreDxy(path.join(root,'static/dxy'),meta,buffers,rowsByFile)) changed=true;
   // Bootstrap copies validated history without claiming that fresh quotes were fetched.
   // Add checksums on the first run. No new bars/no corrections means no redeploy.
   if (!meta.files) changed = true;
