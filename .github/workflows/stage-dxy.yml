@@ -1,7 +1,5 @@
 name: Stage offline DXY snapshot
 on:
-  push:
-    branches: [feature/dxy-static-history]
   workflow_dispatch:
 permissions:
   contents: read

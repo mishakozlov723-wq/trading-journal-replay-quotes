@@ -38,6 +38,7 @@ export async function updateQuotes({
   sourceURL, out = path.join(root, 'public/replay-data'), now = new Date(),
   fetchImpl = fetch, rates, history, seed, wait = pause, log = console.log, bootstrap = false,
   sourceLabel = 'Dukascopy BID', cacheDir, supportsM3 = false, backfillM3 = false, replaceGer40,
+  staticDxyDir = path.resolve(out) === path.join(root, 'public/replay-data') ? path.join(root, 'static/dxy') : null,
 } = {}) {
   const source = sourceURL ? new URL(sourceURL) : null;
   if (source && (source.protocol !== 'https:' || !source.hostname.endsWith('.web.app') || source.search || source.hash)) {
@@ -277,7 +278,7 @@ export async function updateQuotes({
   }
   // Optional static Tier 2 snapshot, staged after provider loops so OANDA never sees DXY.
   const { restoreDxy } = await import('./static-dxy.mjs');
-  if (await restoreDxy(path.join(root,'static/dxy'),meta,buffers,rowsByFile)) changed=true;
+  if (!bootstrap && staticDxyDir && await restoreDxy(staticDxyDir,meta,buffers,rowsByFile)) changed=true;
   // Bootstrap copies validated history without claiming that fresh quotes were fetched.
   // Add checksums on the first run. No new bars/no corrections means no redeploy.
   if (!meta.files) changed = true;
