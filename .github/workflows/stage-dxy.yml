@@ -1,34 +1,36 @@
-name: Stage offline DXY snapshot
-on:
-  workflow_dispatch:
+name: Stage DXY from OANDA M1 (no publication)
+on: workflow_dispatch
 permissions:
   contents: read
-concurrency:
-  group: stage-static-dxy
-  cancel-in-progress: false
 jobs:
-  archive:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm ci && npm test
-      - uses: actions/cache/restore@v4
+          persist-credentials: false
+      - run: node tools/stage-dxy.mjs probe
+        env:
+          OANDA_API_TOKEN: ${{ secrets.OANDA_API_TOKEN }}
+  history:
+    needs: probe
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        year: [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
         with:
-          path: .dxy-days
-          key: dxy-bid-minute-v1-${{ github.run_id }}
-          restore-keys: dxy-bid-minute-v1-
-      - run: node tools/build-dxy.mjs
+          persist-credentials: false
+      - run: node tools/stage-dxy.mjs ${{ matrix.year }}
+        env:
+          OANDA_API_TOKEN: ${{ secrets.OANDA_API_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-dxy
-          path: static/dxy/
+          name: dxy-m1-${{ matrix.year }}
+          path: dxy-stage/${{ matrix.year }}/
+          retention-days: 1
           if-no-files-found: error
-      - uses: actions/cache/save@v4
-        if: always() && hashFiles('.dxy-days/*.json') != ''
-        with:
-          path: .dxy-days
-          key: dxy-bid-minute-v1-${{ github.run_id }}
