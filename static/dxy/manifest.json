@@ -3,14 +3,14 @@
     "tier": 2,
     "dp": 3,
     "scale": 100000,
-    "source": "HistData.com UDX/USD M1 BID (static; fixed EST converted to UTC)",
+    "source": "Synthetic DXY v1 | OANDA M1 midpoints, synchronous open/close of six FX pairs",
     "h1": {
-      "n": 41603,
-      "first": 1546390800,
-      "last": 1794603600
+      "n": 49623,
+      "first": 1546380000,
+      "last": 1798146000
     },
-    "m5First": 1546390800,
-    "m5Count": 497947,
+    "m5First": 1546380000,
+    "m5Count": 573735,
     "m5Years": [
       2019,
       2020,
@@ -23,68 +23,68 @@
     ]
   },
   "files": {
-    "dxy_h1.bin": {
-      "n": 41603,
-      "first": 1546390800,
-      "last": 1794603600,
-      "bytes": 832076,
-      "sha256": "15b7d19a6148617ffd0fda8d54cdc0a8f5a6c06ac522480f395645e81c4c16a7"
-    },
     "dxy_m5_2019.bin": {
-      "n": 62015,
-      "first": 1546390800,
-      "last": 1577825700,
-      "bytes": 1240316,
-      "sha256": "9327301628123fd09b6648cfdfd2bac6900706a723eb6e96ee42b5143600143d"
+      "n": 65833,
+      "first": 1546380000,
+      "last": 1577829300,
+      "bytes": 1316676,
+      "sha256": "68f4cd43da7af0419ff2f4b4b40a76890fd278138fcdce73a924f06c3e5781c9"
     },
     "dxy_m5_2020.bin": {
-      "n": 63841,
-      "first": 1577926800,
+      "n": 70746,
+      "first": 1577916000,
       "last": 1609451700,
-      "bytes": 1276836,
-      "sha256": "bd6be119ba116b03d14cf1b30e35ec47341889b192f9ee1746f9a9ba04413b7c"
+      "bytes": 1414936,
+      "sha256": "bb4dd8088cafd674eefbce0df184ddfb8940f94d84d326420e4ba0674350be71"
     },
     "dxy_m5_2021.bin": {
-      "n": 64107,
-      "first": 1609722000,
+      "n": 70078,
+      "first": 1609711200,
       "last": 1640987700,
-      "bytes": 1282156,
-      "sha256": "d500af61f5de733ed799a0a1ae88ec1e05b3bd0cc42d7c66827b1c5fcec3d8aa"
+      "bytes": 1401576,
+      "sha256": "a8de90c96a3b0b5f52c6c0577c8a4a078ae69b1b664b466b007030cdc300c4d6"
     },
     "dxy_m5_2022.bin": {
-      "n": 64633,
-      "first": 1641171600,
+      "n": 72953,
+      "first": 1641160800,
       "last": 1672437300,
-      "bytes": 1292676,
-      "sha256": "3e5afe34785006036384b50f0eda6fcf2f022c654fe897e14728c820e46fc07f"
+      "bytes": 1459076,
+      "sha256": "bbc9cdff644cfea7e5af48a341df33e395f2e4d46d193c56cf4abda0f2463a94"
     },
     "dxy_m5_2023.bin": {
-      "n": 57195,
-      "first": 1672707600,
+      "n": 73311,
+      "first": 1672614300,
       "last": 1703886900,
-      "bytes": 1143916,
-      "sha256": "6def74639c1cbe2fe32633bc4a40a4a0b226bc7b61d31ac5853f69c8f30b8899"
+      "bytes": 1466236,
+      "sha256": "fcd7cfe34a3d85a5e86a48b4212be6936764700775eb5a7eb87541c347be606b"
     },
     "dxy_m5_2024.bin": {
-      "n": 64859,
-      "first": 1704157200,
+      "n": 73807,
+      "first": 1704146400,
       "last": 1735682100,
-      "bytes": 1297196,
-      "sha256": "b9f5f48e3bf1eb06be3586f275e346d16d421fc516298d684df2b19851e4c53f"
+      "bytes": 1476156,
+      "sha256": "146bf55d5406276039e497bad419f48a627044f94649a8d7f603acdf24cda892"
     },
     "dxy_m5_2025.bin": {
-      "n": 64708,
-      "first": 1735779600,
+      "n": 73991,
+      "first": 1735768800,
       "last": 1767218100,
-      "bytes": 1294176,
-      "sha256": "845ee13fee6a01a5a7cf271651b3925f255e700e250c1be319df373981f7c1cc"
+      "bytes": 1479836,
+      "sha256": "dd7034b3769993a61babbaee6782fedc1878c83389a5e70cfd9ab8d0266f6b98"
     },
     "dxy_m5_2026.bin": {
-      "n": 56589,
-      "first": 1767315600,
-      "last": 1794606900,
-      "bytes": 1131796,
-      "sha256": "4b9641eeaefe1f5bcccdaadb2d5af7a4b817f8c989f7a792b87da50d22eef1df"
+      "n": 73016,
+      "first": 1767304800,
+      "last": 1798149300,
+      "bytes": 1460336,
+      "sha256": "7e255a731a1dccc4944e4d9c789f8eeb00c6d1b6e9cf1da59bbfa059a7ba221a"
+    },
+    "dxy_h1.bin": {
+      "n": 49623,
+      "first": 1546380000,
+      "last": 1798146000,
+      "bytes": 992476,
+      "sha256": "0f2864f755ff4752a0db23fdf3ae67e1bd3fc199fa64f6f82d20134f9435833e"
     }
   }
 }

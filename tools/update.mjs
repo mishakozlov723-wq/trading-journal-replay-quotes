@@ -38,7 +38,7 @@ export async function updateQuotes({
   sourceURL, out = path.join(root, 'public/replay-data'), now = new Date(),
   fetchImpl = fetch, rates, history, seed, wait = pause, log = console.log, bootstrap = false,
   sourceLabel = 'Dukascopy BID', cacheDir, supportsM3 = false, backfillM3 = false, replaceGer40,
-  staticDxyDir = path.resolve(out) === path.join(root, 'public/replay-data') ? path.join(root, 'static/dxy') : null,
+  dxy,
 } = {}) {
   const source = sourceURL ? new URL(sourceURL) : null;
   if (source && (source.protocol !== 'https:' || !source.hostname.endsWith('.web.app') || source.search || source.hash)) {
@@ -276,9 +276,16 @@ export async function updateQuotes({
     log(asset, 'seeded:', meta.instruments[asset].h1.n, 'H1 and', meta.instruments[asset].m5Count, 'M5 candles');
   }
   }
-  // Optional static Tier 2 snapshot, staged after provider loops so OANDA never sees DXY.
-  const { restoreDxy } = await import('./static-dxy.mjs');
-  if (!bootstrap && staticDxyDir && await restoreDxy(staticDxyDir,meta,buffers,rowsByFile)) changed=true;
+  // The checked-in DXY history is a migration seed, never a daily replacement.
+  if (!bootstrap && !replaceGer40 && dxy) {
+    const result=await dxy({meta,rowsByFile,cutoff});
+    if(result?.bytes.size) {
+      for (const [file,buffer] of result.bytes) buffers.set(file,buffer);
+      for (const [file,rows] of result.rows) rowsByFile.set(file,rows);
+      meta.instruments.DXY=result.instrument;
+      changed=true;
+    }
+  }
   // Bootstrap copies validated history without claiming that fresh quotes were fetched.
   // Add checksums on the first run. No new bars/no corrections means no redeploy.
   if (!meta.files) changed = true;

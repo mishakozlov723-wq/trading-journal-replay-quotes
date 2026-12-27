@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INSTRUMENTS, validateBar } from './tools/data.mjs';
 import { updateQuotes } from './tools/update.mjs';
+import { extendDxy } from './tools/dxy-update.mjs';
 
 export const PRACTICE_HOST = 'https://api-fxpractice.oanda.com';
 export const SOURCE_LABEL = 'Dukascopy BID archive + OANDA BID daily updates';
@@ -273,6 +274,7 @@ async function main() {
   if (!token) throw new Error('OANDA_API_TOKEN secret is missing or empty');
   if (!/^[0-9a-f]{32}-[0-9a-f]{32}$/.test(token)) throw new Error('OANDA_API_TOKEN does not look like an OANDA personal access token');
   const report = {};
+  let dxyStatus;
   const out = dryRun ? path.resolve('oanda-check/replay-data') : undefined;
   const result = await updateQuotes({
     sourceURL: process.env.REPLAY_SOURCE_URL, out, sourceLabel: SOURCE_LABEL, cacheDir: process.env.QUOTES_CACHE_DIR || undefined,
@@ -280,10 +282,30 @@ async function main() {
     seed: oandaSeed({ token, report, host: process.env.OANDA_HOST || PRACTICE_HOST }),
     replaceGer40: process.argv.includes('--replace-ger40') ? async options => (await import('./ger40-history.mjs')).buildGer40({...options,token}) : undefined,
     supportsM3: true,
+    dxy: async input => {
+      try {
+        const result=await extendDxy({...input,token});
+        dxyStatus={source:result.instrument.source,migrated:result.migrating,addedM5:result.added,
+          lastUTC:result.lastUTC,m5:result.instrument.m5Count,h1:result.instrument.h1.n};
+        console.log('DXY',JSON.stringify(dxyStatus));
+        return result;
+      } catch(error) {
+        if (dryRun || !input.meta.instruments.DXY) throw error;
+        // Let the other instruments publish. Mark the workflow failed after deploy
+        // so the DXY failure is visible and the next run retries the entire gap.
+        dxyStatus={deferred:true};
+        console.error('::warning::Keeping previous DXY archive: '+error.message);
+        if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,'dxy_deferred=true\n');
+        return null;
+      }
+    },
     backfillM3: process.env.BACKFILL_M3 === 'true',
   });
   await fs.mkdir('oanda-check', { recursive: true });
-  await fs.writeFile('oanda-check/report.json', JSON.stringify({ dryRun, changed: result.changed, limits: LIMITS, series: report }, null, 2));
+  await fs.writeFile('oanda-check/report.json', JSON.stringify({ dryRun, changed: result.changed, limits: LIMITS, series: report, dxy:dxyStatus }, null, 2));
+  if (process.env.GITHUB_STEP_SUMMARY && dxyStatus) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY,
+    dxyStatus.deferred ? 'DXY delayed. The previous archive was retained.\n\n' :
+    'DXY synthetic from OANDA M1 · '+dxyStatus.m5+' M5 · '+dxyStatus.h1+' H1 · last '+dxyStatus.lastUTC+'\n\n');
   if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, summaryTable(report, dryRun, result.changed));
   if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, 'changed=' + (!dryRun && result.changed) + '\n');
   console.log(dryRun ? 'Dry run complete; nothing published. Would change:' : 'Verified OANDA update; changed:', result.changed);

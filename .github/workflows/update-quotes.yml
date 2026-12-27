@@ -81,6 +81,9 @@ jobs:
             export REPLAY_SOURCE_URL="https://$FIREBASE_QUOTES_SITE.web.app/replay-data/"
             node oanda-fetch.mjs
           fi
+      - name: Verify the full archive before publication
+        if: steps.quotes.outputs.changed == 'true'
+        run: node tools/audit.mjs public/replay-data
       - name: Install deployment CLI
         if: steps.quotes.outputs.changed == 'true'
         run: npm install --prefix "$RUNNER_TEMP/replay-firebase-cli" firebase-tools@15.32.1 --no-audit --no-fund
@@ -96,3 +99,8 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$KEY_FILE"
           trap 'rm -f "$KEY_FILE"' EXIT
           "$RUNNER_TEMP/replay-firebase-cli/node_modules/.bin/firebase" deploy --only hosting:quotes --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: Report deferred DXY after updating other assets
+        if: steps.quotes.outputs.dxy_deferred == 'true'
+        run: |
+          echo '::error::DXY was preserved. Check OANDA M1 coverage before the next retry.'
+          exit 1
